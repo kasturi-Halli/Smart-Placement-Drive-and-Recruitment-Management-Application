@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<title>Student Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #4a6fbb65;
+}
+
+/* Navbar */
+.navbar {
+    padding: 15px;
+    background: rgba(61, 153, 189, 0.2);
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* Sub Header */
+.sub-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(10px);
+    align-items: center;
+}
+
+/*  BORDER EFFECT */
+.border {
+    border: 1.5px solid transparent;
+    transition: 0.3s;
+}
+
+.border:hover {
+    border: 1.5px solid black;
+}
+
+/* Tabs */
+.tabs button {
+    margin-right: 10px;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #ddd;
+    transition: 0.3s;
+}
+
+.tabs button.active,
+.tabs button:hover {
+    background: #4f46e5;
+    color: white;
+}
+
+/* Search + Filter */
+.search-bar {
+    display: flex;
+    gap: 10px;
+}
+
+.search-bar input, 
+.search-bar select {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* Layout */
+.container {
+    display: flex;
+    padding: 20px;
+    gap: 20px;
+}
+
+/* Profile */
+.profile {
+    width: 30%;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 20px;
+    border-radius: 15px;
+}
+
+/* Jobs */
+.jobs {
+    width: 70%;
+}
+
+.job-card {
+    background: rgba(255,255,255,0.3);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+}
+
+.job-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.apply-btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.apply-btn:hover {
+    transform: scale(1.05);
+}
+
+.save-btn {
+    cursor: pointer;
+    font-size: 18px;
+    color: gray;
+    transition: 0.3s;
+}
+
+.save-btn.saved {
+    color: gold;
+}
+
+.status {
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #ddd;
+}
+</style>
+
+</head>
+<body>
+
+<div class="navbar">🎓 Student Dashboard</div>
+
+<!-- Sub Header -->
+<div class="sub-header">
+    <div class="tabs">
+        <button class="active border" onclick="setCategory('jobs', event)">Jobs</button>
+        <button class="border" onclick="setCategory('internships', event)">Internships</button>
+        <button class="border" onclick="setCategory('training', event)">Training</button>
+    </div>
+
+    <div class="search-bar">
+        <input class="border" type="text" id="searchInput" placeholder="Search..." onkeyup="renderJobs()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        
+        <select class="border" id="roleFilter" onchange="renderJobs()">
+            <option value="">All Roles</option>
+            <option value="Engineer">Engineer</option>
+            <option value="Intern">Intern</option>
+        </select>
+
+        <select class="border" id="packageFilter" onchange="renderJobs()">
+            <option value="">All Packages</option>
+            <option value="4">Above 4 LPA</option>
+            <option value="10">Above 10 LPA</option>
+        </select>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="profile">
+        <h3>Profile</h3>
+        <p><strong>Name:</strong> Kasturi</p>
+        <p><strong>Email:</strong> student@college.edu</p>
+        <p><strong>Branch:</strong> CSE</p>
+        <p><strong>CGPA:</strong> 8.5</p>
+        <p><strong>Skills:</strong> HTML, CSS, JavaScript</p>
+    </div>
+
+    <div class="jobs" id="jobList"></div>
+
+</div>
+
+<script>
+let currentCategory = "jobs";
+let savedJobs = [];
+let appliedJobs = [];
+
+const data = {
+    jobs: [
+        { company: "Infosys", role: "Software Engineer", package: 4 },
+        { company: "TCS", role: "System Engineer", package: 3.6 },
+        { company: "Wipro", role: "Project Engineer", package: 3.5 },
+        { company: "Google", role: "Frontend Developer", package: 20 }
+    ],
+    internships: [
+        { company: "Microsoft", role: "Intern", package: 0.5 },
+        { company: "Amazon", role: "SDE Intern", package: 0.6 }
+    ],
+    training: [
+        { company: "Ethnotech", role: "Python Training", fees: 1500 },
+        { company: "Coursera", role: "Web Dev Training", fees: 1200 }
+    ]
+};
+
+function setCategory(category, e) {
+    currentCategory = category;
+    document.querySelectorAll(".tabs button").forEach(btn => btn.classList.remove("active"));
+    e.target.classList.add("active");
+    renderJobs();
+}
+
+function renderJobs() {
+    const jobList = document.getElementById("jobList");
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const roleFilter = document.getElementById("roleFilter").value;
+    const packageFilter = document.getElementById("packageFilter").value;
+
+    jobList.innerHTML = "";
+
+    let filtered = data[currentCategory].filter(item => {
+        return (
+            (item.company.toLowerCase().includes(search) ||
+            item.role.toLowerCase().includes(search)) &&
+            (roleFilter === "" || item.role.includes(roleFilter)) &&
+            (packageFilter === "" || item.package >= packageFilter)
+        );
+    });
+
+    filtered.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "job-card";
+
+        let isSaved = savedJobs.includes(item.company);
+        let isApplied = appliedJobs.includes(item.company);
+
+        div.innerHTML = `
+            <div>
+                <h3>${item.company}</h3>
+                <p>Role: ${item.role}</p>
+                <p>${item.package} LPA</p>
+                <span class="status">${isApplied ? "Applied ✅" : (isSaved ? "Saved ⭐" : "New")}</span>
+            </div>
+
+            <div class="actions">
+                <i class="fas fa-star save-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave('${item.company}')"></i>
+                <button class="apply-btn" onclick="apply('${item.company}')">Apply</button>
+            </div>
+        `;
+
+        jobList.appendChild(div);
+    });
+}
+
+function toggleSave(company) {
+    if (savedJobs.includes(company)) {
+        savedJobs = savedJobs.filter(c => c !== company);
+    } else {
+        savedJobs.push(company);
+    }
+    renderJobs();
+}
+
+function apply(company) {
+    if (!appliedJobs.includes(company)) {
+        appliedJobs.push(company);
+        alert("Applied to " + company + " ✅");
+    }
+    renderJobs();
+}
+
+renderJobs();
+</script>
+
+</body>
+</html>
